@@ -1,0 +1,1816 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EMPIRE — Building the Future</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --gold: #C9A84C;
+  --gold-light: #F0D080;
+  --gold-dim: #7A5E28;
+  --deep-blue: #050B1A;
+  --navy: #0A1628;
+  --blue-mid: #0D2244;
+  --glass: rgba(12,25,50,0.6);
+  --glass-light: rgba(201,168,76,0.08);
+  --text-primary: #F0EAD6;
+  --text-muted: rgba(240,234,214,0.5);
+  --border-gold: rgba(201,168,76,0.3);
+  --border-dim: rgba(201,168,76,0.1);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; overflow-x: hidden; }
+
+body {
+  background: var(--deep-blue);
+  color: var(--text-primary);
+  font-family: 'Cormorant Garamond', serif;
+  overflow-x: hidden;
+  cursor: none;
+}
+
+/* CUSTOM CURSOR */
+#cursor { position: fixed; width: 8px; height: 8px; background: var(--gold); border-radius: 50%; pointer-events: none; z-index: 9999; transform: translate(-50%,-50%); transition: transform 0.1s; mix-blend-mode: screen; }
+#cursor-ring { position: fixed; width: 36px; height: 36px; border: 1px solid rgba(201,168,76,0.6); border-radius: 50%; pointer-events: none; z-index: 9998; transform: translate(-50%,-50%); transition: width 0.3s, height 0.3s, opacity 0.3s; }
+body:has(a:hover) #cursor-ring, body:has(button:hover) #cursor-ring { width: 56px; height: 56px; opacity: 0.4; }
+
+/* CANVAS */
+#bg-canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+
+/* NOISE OVERLAY */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.4;
+}
+
+/* NAV */
+nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 24px 60px;
+  background: linear-gradient(to bottom, rgba(5,11,26,0.95), transparent);
+  transition: background 0.4s;
+}
+nav.scrolled { background: rgba(5,11,26,0.97); border-bottom: 1px solid var(--border-dim); }
+.nav-logo {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 28px;
+  letter-spacing: 6px;
+  color: var(--gold);
+  text-decoration: none;
+}
+.nav-links { display: flex; gap: 40px; list-style: none; }
+.nav-links a {
+  font-family: 'Space Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  text-decoration: none;
+  transition: color 0.3s;
+  position: relative;
+}
+.nav-links a::after {
+  content: '';
+  position: absolute;
+  bottom: -4px; left: 0; right: 0;
+  height: 1px;
+  background: var(--gold);
+  transform: scaleX(0);
+  transition: transform 0.3s;
+}
+.nav-links a:hover { color: var(--gold); }
+.nav-links a:hover::after { transform: scaleX(1); }
+
+/* SECTIONS */
+section { position: relative; z-index: 2; }
+
+/* HERO */
+#hero {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  text-align: center;
+  padding: 120px 40px 80px;
+  overflow: hidden;
+}
+
+.hero-eyebrow {
+  font-family: 'Space Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 6px;
+  color: var(--gold);
+  text-transform: uppercase;
+  margin-bottom: 32px;
+  opacity: 0;
+  animation: fadeUp 1s 0.5s forwards;
+}
+
+.hero-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(72px, 10vw, 160px);
+  line-height: 0.9;
+  letter-spacing: 4px;
+  margin-bottom: 24px;
+  opacity: 0;
+  animation: fadeUp 1s 0.8s forwards;
+}
+.hero-title span {
+  display: block;
+  background: linear-gradient(135deg, var(--gold-light) 0%, var(--gold) 40%, var(--gold-dim) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.hero-sub {
+  font-size: clamp(16px, 2vw, 22px);
+  font-style: italic;
+  color: var(--text-muted);
+  letter-spacing: 2px;
+  margin-bottom: 48px;
+  opacity: 0;
+  animation: fadeUp 1s 1.1s forwards;
+}
+
+.hero-roles {
+  display: flex;
+  gap: 32px;
+  justify-content: center;
+  align-items: center;
+  margin-bottom: 64px;
+  opacity: 0;
+  animation: fadeUp 1s 1.3s forwards;
+}
+.role-badge {
+  font-family: 'Space Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: var(--gold);
+  border: 1px solid var(--border-gold);
+  padding: 8px 20px;
+  background: var(--glass-light);
+  backdrop-filter: blur(10px);
+}
+
+.hero-cta {
+  opacity: 0;
+  animation: fadeUp 1s 1.6s forwards;
+}
+.btn-empire {
+  display: inline-block;
+  font-family: 'Space Mono', monospace;
+  font-size: 12px;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: var(--deep-blue);
+  background: linear-gradient(135deg, var(--gold-light), var(--gold));
+  padding: 18px 48px;
+  text-decoration: none;
+  position: relative;
+  cursor: none;
+  transition: transform 0.3s, box-shadow 0.3s;
+  box-shadow: 0 0 40px rgba(201,168,76,0.3);
+}
+.btn-empire:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0 80px rgba(201,168,76,0.6), 0 0 120px rgba(201,168,76,0.2);
+}
+.btn-empire::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  background: linear-gradient(135deg, var(--gold-light), var(--gold), var(--gold-dim));
+  z-index: -1;
+  animation: borderGlow 3s ease-in-out infinite;
+}
+
+.hero-scroll-hint {
+  position: absolute;
+  bottom: 40px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  opacity: 0;
+  animation: fadeUp 1s 2.2s forwards;
+}
+.scroll-line {
+  width: 1px;
+  height: 60px;
+  background: linear-gradient(to bottom, var(--gold), transparent);
+  animation: scrollPulse 2s ease-in-out infinite;
+}
+.scroll-text {
+  font-family: 'Space Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 3px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+}
+
+/* 3D GLOBE CONTAINER */
+#globe-wrap {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(80vw, 700px);
+  height: min(80vw, 700px);
+  pointer-events: none;
+  opacity: 0;
+  animation: fadeIn 2s 1s forwards;
+}
+#globe-canvas { width: 100%; height: 100%; }
+
+/* DIVIDER */
+.section-divider {
+  width: 100%;
+  height: 1px;
+  background: linear-gradient(to right, transparent, var(--border-gold), transparent);
+  margin: 0;
+}
+
+/* ABOUT SECTION */
+#about {
+  padding: 140px 60px;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+.section-label {
+  font-family: 'Space Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 6px;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.section-label::before {
+  content: '';
+  width: 40px;
+  height: 1px;
+  background: var(--gold);
+}
+
+.section-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(48px, 6vw, 100px);
+  line-height: 1;
+  letter-spacing: 4px;
+  margin-bottom: 60px;
+}
+
+.about-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 80px;
+  align-items: start;
+}
+
+.about-story p {
+  font-size: 18px;
+  line-height: 1.8;
+  color: var(--text-muted);
+  margin-bottom: 24px;
+}
+.about-story p strong {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+/* TIMELINE */
+.timeline {
+  position: relative;
+  padding-left: 32px;
+}
+.timeline::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0; bottom: 0;
+  width: 1px;
+  background: linear-gradient(to bottom, var(--gold), transparent);
+}
+.timeline-item {
+  position: relative;
+  margin-bottom: 48px;
+  opacity: 0;
+  transform: translateX(-20px);
+  transition: all 0.6s;
+}
+.timeline-item.visible { opacity: 1; transform: translateX(0); }
+.timeline-item::before {
+  content: '';
+  position: absolute;
+  left: -36px;
+  top: 6px;
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  background: var(--gold);
+  box-shadow: 0 0 20px var(--gold);
+}
+.timeline-year {
+  font-family: 'Space Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 3px;
+  color: var(--gold);
+  margin-bottom: 8px;
+}
+.timeline-event {
+  font-size: 20px;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+.timeline-desc {
+  font-size: 15px;
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+/* SKILLS SECTION */
+#skills {
+  padding: 140px 60px;
+  background: linear-gradient(to bottom, transparent, rgba(13,34,68,0.3), transparent);
+}
+.skills-inner { max-width: 1400px; margin: 0 auto; }
+
+.skills-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 24px;
+  margin-top: 60px;
+}
+
+.skill-orb {
+  background: var(--glass);
+  border: 1px solid var(--border-dim);
+  backdrop-filter: blur(20px);
+  padding: 40px 32px;
+  position: relative;
+  overflow: hidden;
+  cursor: none;
+  transition: border-color 0.4s, transform 0.4s;
+}
+.skill-orb::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(to right, transparent, var(--gold), transparent);
+  transform: scaleX(0);
+  transition: transform 0.4s;
+}
+.skill-orb:hover { border-color: var(--border-gold); transform: translateY(-4px); }
+.skill-orb:hover::before { transform: scaleX(1); }
+
+.skill-icon {
+  font-size: 36px;
+  margin-bottom: 20px;
+  display: block;
+}
+.skill-name {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 32px;
+  letter-spacing: 3px;
+  color: var(--text-primary);
+  margin-bottom: 12px;
+}
+.skill-desc {
+  font-size: 15px;
+  color: var(--text-muted);
+  line-height: 1.7;
+  margin-bottom: 28px;
+  font-style: italic;
+}
+
+.skill-bar-wrap {
+  height: 2px;
+  background: var(--border-dim);
+  position: relative;
+  overflow: hidden;
+}
+.skill-bar-fill {
+  height: 100%;
+  background: linear-gradient(to right, var(--gold-dim), var(--gold));
+  width: 0%;
+  transition: width 1.5s cubic-bezier(0.25, 1, 0.5, 1);
+  box-shadow: 0 0 10px var(--gold);
+}
+.skill-level {
+  font-family: 'Space Mono', monospace;
+  font-size: 11px;
+  color: var(--gold);
+  margin-top: 8px;
+  letter-spacing: 2px;
+}
+
+/* PROJECTS */
+#projects {
+  padding: 140px 60px;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.projects-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+  margin-top: 60px;
+}
+
+.project-card {
+  background: var(--glass);
+  border: 1px solid var(--border-dim);
+  backdrop-filter: blur(20px);
+  padding: 40px 32px;
+  position: relative;
+  overflow: hidden;
+  cursor: none;
+  transition: all 0.5s;
+  transform-style: preserve-3d;
+}
+.project-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, var(--glass-light), transparent);
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+.project-card:hover { border-color: var(--border-gold); transform: translateY(-8px) rotateX(2deg); box-shadow: 0 40px 80px rgba(0,0,0,0.5), 0 0 60px rgba(201,168,76,0.1); }
+.project-card:hover::after { opacity: 1; }
+
+.project-num {
+  font-family: 'Space Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 3px;
+  color: var(--gold-dim);
+  margin-bottom: 32px;
+}
+.project-icon { font-size: 40px; margin-bottom: 20px; display: block; }
+.project-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 36px;
+  letter-spacing: 3px;
+  margin-bottom: 16px;
+  line-height: 1;
+}
+.project-desc {
+  font-size: 15px;
+  color: var(--text-muted);
+  line-height: 1.7;
+  margin-bottom: 32px;
+  font-style: italic;
+}
+
+.project-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.tag {
+  font-family: 'Space Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--gold);
+  border: 1px solid var(--border-dim);
+  padding: 4px 12px;
+}
+
+.project-hover-detail {
+  position: absolute;
+  inset: 0;
+  background: rgba(5,11,26,0.95);
+  border: 1px solid var(--border-gold);
+  padding: 40px 32px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 0.4s;
+  z-index: 10;
+}
+.project-card:hover .project-hover-detail { opacity: 1; }
+.detail-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 28px;
+  letter-spacing: 3px;
+  color: var(--gold);
+  margin-bottom: 20px;
+}
+.detail-list { list-style: none; }
+.detail-list li {
+  font-size: 14px;
+  color: var(--text-muted);
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border-dim);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-style: italic;
+}
+.detail-list li::before {
+  content: '→';
+  color: var(--gold);
+  font-style: normal;
+  font-family: 'Space Mono', monospace;
+}
+
+/* MINDSET SECTION */
+#mindset {
+  padding: 160px 60px;
+  text-align: center;
+  background: radial-gradient(ellipse at center, rgba(13,34,68,0.4) 0%, transparent 70%);
+  overflow: hidden;
+  position: relative;
+}
+
+.mindset-quote {
+  font-size: clamp(28px, 4vw, 56px);
+  line-height: 1.3;
+  font-style: italic;
+  font-weight: 300;
+  max-width: 1000px;
+  margin: 0 auto 60px;
+  color: var(--text-primary);
+  opacity: 0;
+  transition: opacity 0.8s, transform 0.8s;
+  transform: translateY(30px);
+}
+.mindset-quote.visible { opacity: 1; transform: translateY(0); }
+
+.quote-author {
+  font-family: 'Space Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 4px;
+  color: var(--gold);
+  text-transform: uppercase;
+}
+
+.mindset-pillars {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 2px;
+  margin-top: 100px;
+  max-width: 1200px;
+  margin-left: auto;
+  margin-right: auto;
+}
+.pillar {
+  background: var(--glass);
+  border: 1px solid var(--border-dim);
+  padding: 48px 32px;
+  transition: all 0.4s;
+}
+.pillar:hover { background: rgba(201,168,76,0.06); border-color: var(--border-gold); }
+.pillar-num {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 72px;
+  color: rgba(201,168,76,0.1);
+  line-height: 1;
+  margin-bottom: 16px;
+}
+.pillar-word {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 28px;
+  letter-spacing: 4px;
+  color: var(--gold);
+  margin-bottom: 16px;
+}
+.pillar-text {
+  font-size: 14px;
+  color: var(--text-muted);
+  line-height: 1.7;
+  font-style: italic;
+}
+
+/* CONTACT */
+#contact {
+  padding: 140px 60px;
+  max-width: 900px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.contact-form {
+  margin-top: 60px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  text-align: left;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.form-label {
+  font-family: 'Space Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+.form-input, .form-textarea {
+  background: var(--glass);
+  border: 1px solid var(--border-dim);
+  color: var(--text-primary);
+  padding: 16px 20px;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 16px;
+  outline: none;
+  transition: border-color 0.3s, box-shadow 0.3s;
+  backdrop-filter: blur(10px);
+}
+.form-input:focus, .form-textarea:focus {
+  border-color: var(--border-gold);
+  box-shadow: 0 0 30px rgba(201,168,76,0.1);
+}
+.form-textarea { resize: vertical; min-height: 140px; }
+
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+
+.btn-submit {
+  font-family: 'Space Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: var(--deep-blue);
+  background: linear-gradient(135deg, var(--gold-light), var(--gold));
+  border: none;
+  padding: 20px 60px;
+  cursor: none;
+  transition: all 0.3s;
+  box-shadow: 0 0 40px rgba(201,168,76,0.3);
+  align-self: flex-start;
+  margin-top: 12px;
+}
+.btn-submit:hover {
+  box-shadow: 0 0 80px rgba(201,168,76,0.6);
+  transform: translateY(-2px);
+}
+
+/* SOCIAL LINKS */
+.social-links {
+  display: flex;
+  justify-content: center;
+  gap: 32px;
+  margin-top: 80px;
+}
+.social-link {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  color: var(--text-muted);
+  transition: color 0.3s;
+  font-family: 'Space Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+.social-link:hover { color: var(--gold); }
+.social-icon {
+  width: 48px; height: 48px;
+  border: 1px solid var(--border-dim);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  transition: all 0.3s;
+}
+.social-link:hover .social-icon {
+  border-color: var(--gold);
+  box-shadow: 0 0 30px rgba(201,168,76,0.3);
+  background: var(--glass-light);
+}
+
+/* AI ASSISTANT */
+#ai-assistant {
+  position: fixed;
+  bottom: 32px;
+  right: 32px;
+  z-index: 2000;
+}
+.ai-btn {
+  width: 56px; height: 56px;
+  background: linear-gradient(135deg, var(--gold-light), var(--gold));
+  border: none;
+  border-radius: 50%;
+  cursor: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  box-shadow: 0 0 40px rgba(201,168,76,0.4);
+  transition: all 0.3s;
+  animation: aiPulse 3s ease-in-out infinite;
+}
+.ai-btn:hover { transform: scale(1.1); box-shadow: 0 0 80px rgba(201,168,76,0.7); }
+
+.ai-panel {
+  position: absolute;
+  bottom: 72px;
+  right: 0;
+  width: 340px;
+  background: rgba(5,11,26,0.97);
+  border: 1px solid var(--border-gold);
+  backdrop-filter: blur(30px);
+  display: none;
+  flex-direction: column;
+  overflow: hidden;
+}
+.ai-panel.open { display: flex; animation: slideUp 0.3s ease; }
+
+.ai-header {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border-dim);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.ai-title {
+  font-family: 'Space Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 3px;
+  color: var(--gold);
+  text-transform: uppercase;
+}
+.ai-close {
+  background: none; border: none; color: var(--text-muted);
+  cursor: none; font-size: 14px;
+}
+
+.ai-messages {
+  padding: 20px;
+  height: 280px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.ai-msg {
+  padding: 12px 16px;
+  font-size: 14px;
+  line-height: 1.6;
+  font-family: 'Cormorant Garamond', serif;
+}
+.ai-msg.bot {
+  background: var(--glass);
+  border-left: 2px solid var(--gold);
+  color: var(--text-muted);
+  font-style: italic;
+  align-self: flex-start;
+  max-width: 90%;
+}
+.ai-msg.user {
+  background: rgba(201,168,76,0.08);
+  border: 1px solid var(--border-dim);
+  color: var(--text-primary);
+  align-self: flex-end;
+  max-width: 85%;
+}
+
+.ai-input-row {
+  display: flex;
+  border-top: 1px solid var(--border-dim);
+}
+.ai-input {
+  flex: 1;
+  background: none;
+  border: none;
+  color: var(--text-primary);
+  padding: 14px 16px;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 15px;
+  outline: none;
+}
+.ai-input::placeholder { color: var(--text-muted); font-style: italic; }
+.ai-send {
+  background: var(--glass-light);
+  border: none;
+  border-left: 1px solid var(--border-dim);
+  color: var(--gold);
+  padding: 14px 20px;
+  cursor: none;
+  font-family: 'Space Mono', monospace;
+  font-size: 12px;
+  transition: background 0.2s;
+}
+.ai-send:hover { background: rgba(201,168,76,0.15); }
+
+/* EASTER EGG */
+#easter-egg {
+  position: fixed;
+  inset: 0;
+  z-index: 9990;
+  background: rgba(5,11,26,0.97);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  text-align: center;
+}
+#easter-egg.active { display: flex; animation: fadeIn 0.5s; }
+.easter-msg {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 80px;
+  letter-spacing: 8px;
+  background: linear-gradient(135deg, var(--gold-light), var(--gold));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 24px;
+}
+.easter-sub {
+  font-size: 18px;
+  color: var(--text-muted);
+  font-style: italic;
+  margin-bottom: 40px;
+  max-width: 500px;
+}
+.easter-close {
+  font-family: 'Space Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: var(--gold);
+  background: none;
+  border: 1px solid var(--border-gold);
+  padding: 12px 32px;
+  cursor: none;
+  transition: all 0.3s;
+}
+.easter-close:hover { background: var(--glass-light); }
+
+/* FOOTER */
+footer {
+  position: relative;
+  z-index: 2;
+  padding: 40px 60px;
+  border-top: 1px solid var(--border-dim);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.footer-copy {
+  font-family: 'Space Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: var(--text-muted);
+}
+.footer-logo {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 24px;
+  letter-spacing: 6px;
+  color: var(--gold-dim);
+}
+
+/* PROGRESS BAR */
+#progress-bar {
+  position: fixed;
+  top: 0; left: 0;
+  height: 2px;
+  background: linear-gradient(to right, var(--gold-dim), var(--gold));
+  z-index: 2001;
+  transition: width 0.1s;
+  box-shadow: 0 0 10px var(--gold);
+}
+
+/* ANIMATIONS */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(30px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes scrollPulse {
+  0%, 100% { opacity: 0.6; }
+  50% { opacity: 1; }
+}
+@keyframes borderGlow {
+  0%, 100% { opacity: 0.5; }
+  50% { opacity: 1; }
+}
+@keyframes aiPulse {
+  0%, 100% { box-shadow: 0 0 40px rgba(201,168,76,0.4); }
+  50% { box-shadow: 0 0 70px rgba(201,168,76,0.7); }
+}
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes rotate {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* SCROLL REVEAL */
+.reveal {
+  opacity: 0;
+  transform: translateY(40px);
+  transition: opacity 0.8s, transform 0.8s;
+}
+.reveal.visible { opacity: 1; transform: translateY(0); }
+
+/* GLITCH TEXT EFFECT */
+.glitch {
+  position: relative;
+}
+.glitch::before, .glitch::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, var(--gold-light) 0%, var(--gold) 40%, var(--gold-dim) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.glitch::before {
+  left: 2px;
+  text-shadow: -2px 0 rgba(255,0,0,0.3);
+  animation: glitch1 4s infinite;
+}
+.glitch::after {
+  left: -2px;
+  text-shadow: 2px 0 rgba(0,255,255,0.2);
+  animation: glitch2 4s infinite;
+}
+@keyframes glitch1 {
+  0%, 90%, 100% { clip-path: inset(0); opacity: 0; }
+  92% { clip-path: inset(20% 0 60% 0); opacity: 0.8; transform: translate(-3px); }
+  94% { clip-path: inset(60% 0 10% 0); opacity: 0.8; transform: translate(3px); }
+  96% { clip-path: inset(40% 0 30% 0); opacity: 0.8; transform: translate(-2px); }
+}
+@keyframes glitch2 {
+  0%, 93%, 100% { clip-path: inset(0); opacity: 0; }
+  95% { clip-path: inset(30% 0 50% 0); opacity: 0.6; transform: translate(3px); }
+  97% { clip-path: inset(70% 0 5% 0); opacity: 0.6; transform: translate(-3px); }
+}
+
+/* BILLION DOLLAR SECTION */
+#billion {
+  padding: 100px 60px;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+.billion-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 2px;
+  margin-top: 60px;
+}
+.billion-card {
+  background: var(--glass);
+  border: 1px solid var(--border-dim);
+  padding: 48px 40px;
+  position: relative;
+  overflow: hidden;
+  transition: all 0.4s;
+}
+.billion-card:hover { border-color: var(--border-gold); }
+.billion-card::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  right: -50%;
+  width: 200%;
+  height: 200%;
+  background: radial-gradient(circle, rgba(201,168,76,0.04) 0%, transparent 60%);
+  pointer-events: none;
+}
+.billion-marker {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 14px;
+  letter-spacing: 5px;
+  color: var(--gold);
+  margin-bottom: 24px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.billion-marker::before {
+  content: '';
+  width: 24px; height: 1px;
+  background: var(--gold);
+}
+.billion-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 44px;
+  letter-spacing: 3px;
+  line-height: 1;
+  margin-bottom: 20px;
+}
+.billion-desc {
+  font-size: 15px;
+  color: var(--text-muted);
+  line-height: 1.8;
+  font-style: italic;
+}
+.billion-val {
+  font-family: 'Space Mono', monospace;
+  font-size: 12px;
+  color: var(--gold);
+  margin-top: 24px;
+  letter-spacing: 2px;
+}
+
+/* STATS ROW */
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1px;
+  margin: 80px 0;
+  background: var(--border-dim);
+}
+.stat-cell {
+  background: var(--deep-blue);
+  padding: 48px 40px;
+  text-align: center;
+}
+.stat-num {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 72px;
+  letter-spacing: 4px;
+  background: linear-gradient(135deg, var(--gold-light), var(--gold));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  line-height: 1;
+}
+.stat-label {
+  font-family: 'Space Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 3px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  margin-top: 12px;
+}
+
+/* RESPONSIVE */
+@media (max-width: 900px) {
+  nav { padding: 20px 24px; }
+  .nav-links { display: none; }
+  #about, #skills, #projects, #billion, #mindset, #contact { padding: 80px 24px; }
+  .about-grid { grid-template-columns: 1fr; gap: 40px; }
+  .projects-grid { grid-template-columns: 1fr; }
+  .mindset-pillars { grid-template-columns: repeat(2, 1fr); }
+  .billion-grid { grid-template-columns: 1fr; }
+  .stats-row { grid-template-columns: repeat(2, 1fr); }
+  .form-row { grid-template-columns: 1fr; }
+  footer { flex-direction: column; gap: 16px; text-align: center; }
+}
+</style>
+</head>
+<body>
+
+<!-- PROGRESS BAR -->
+<div id="progress-bar" style="width:0%"></div>
+
+<!-- CUSTOM CURSOR -->
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+
+<!-- BACKGROUND CANVAS -->
+<canvas id="bg-canvas"></canvas>
+
+<!-- NAV -->
+<nav id="navbar">
+  <a href="#hero" class="nav-logo">EMPIRE</a>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#skills">Power</a></li>
+    <li><a href="#projects">Ventures</a></li>
+    <li><a href="#mindset">Mindset</a></li>
+    <li><a href="#contact">Network</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div id="globe-wrap">
+    <canvas id="globe-canvas"></canvas>
+  </div>
+  <div class="hero-eyebrow">Est. 2024 — The Journey Begins</div>
+  <h1 class="hero-title">
+    <span class="glitch" data-text="BUILDING THE">BUILDING THE</span>
+    <span class="glitch" data-text="FUTURE BILLION">FUTURE BILLION</span>
+    <span class="glitch" data-text="DOLLAR EMPIRE">DOLLAR EMPIRE</span>
+  </h1>
+  <p class="hero-sub">Vision Without Limits · Execution Without Mercy</p>
+  <div class="hero-roles">
+    <span class="role-badge">Entrepreneur</span>
+    <span class="role-badge">Trader</span>
+    <span class="role-badge">Visionary</span>
+  </div>
+  <div class="hero-cta">
+    <a href="#about" class="btn-empire">Enter the Empire</a>
+  </div>
+  <div class="hero-scroll-hint">
+    <span class="scroll-text">Scroll</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="section-label">Chapter I</div>
+  <h2 class="section-title reveal">THE ORIGIN<br>STORY</h2>
+  <div class="about-grid">
+    <div class="about-story reveal">
+      <p>Born with nothing but <strong>hunger and vision</strong>, the journey began in a small room with a big dream. While others chose comfort, the path of empire-building was chosen — the harder road, the only road worth walking.</p>
+      <p>Every market studied, every trade analyzed, every business model dissected. <strong>From zero to building</strong> — not a shortcut, but a mastery journey driven by obsession with excellence and an unrelenting pursuit of freedom.</p>
+      <p>The world does not reward the average. It rewards the <strong>bold, the prepared, and the relentless</strong>. This is not just a portfolio — it is a declaration of intent to reshape industries.</p>
+    </div>
+    <div class="timeline reveal">
+      <div class="timeline-item">
+        <div class="timeline-year">// ORIGIN</div>
+        <div class="timeline-event">The Awakening</div>
+        <div class="timeline-desc">Discovered the power of financial markets and entrepreneurship — the blueprint for freedom.</div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-year">// YEAR ONE</div>
+        <div class="timeline-event">First Market Study</div>
+        <div class="timeline-desc">Deep dive into ICT/SMC concepts. The language of smart money decoded.</div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-year">// YEAR TWO</div>
+        <div class="timeline-event">First Ventures Launched</div>
+        <div class="timeline-desc">Multiple business models tested. Failures became data points, not defeats.</div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-year">// NOW</div>
+        <div class="timeline-event">Empire in Motion</div>
+        <div class="timeline-desc">Building systems, scaling visions, preparing for global impact.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="stats-row reveal">
+    <div class="stat-cell">
+      <div class="stat-num" data-count="500">0</div>
+      <div class="stat-label">Hours of Study</div>
+    </div>
+    <div class="stat-cell">
+      <div class="stat-num" data-count="12">0</div>
+      <div class="stat-label">Ventures Built</div>
+    </div>
+    <div class="stat-cell">
+      <div class="stat-num" data-count="3">0</div>
+      <div class="stat-label">Markets Mastered</div>
+    </div>
+    <div class="stat-cell">
+      <div class="stat-num" data-count="1">0</div>
+      <div class="stat-label">Singular Mission</div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- SKILLS -->
+<section id="skills">
+  <div class="skills-inner">
+    <div class="section-label">Chapter II</div>
+    <h2 class="section-title reveal">THE ARSENAL<br>OF POWER</h2>
+    <div class="skills-grid">
+      <div class="skill-orb reveal">
+        <span class="skill-icon">📈</span>
+        <div class="skill-name">FOREX TRADING</div>
+        <p class="skill-desc">ICT & SMC methodology. Reading the footprints of institutional order flow. Finding the edge in every session.</p>
+        <div class="skill-bar-wrap"><div class="skill-bar-fill" data-width="88"></div></div>
+        <div class="skill-level">88% — Advanced ICT / SMC</div>
+      </div>
+      <div class="skill-orb reveal">
+        <span class="skill-icon">♟</span>
+        <div class="skill-name">BUSINESS STRATEGY</div>
+        <p class="skill-desc">Systems-level thinking. Building models that compound over time. Turning ideas into revenue engines.</p>
+        <div class="skill-bar-wrap"><div class="skill-bar-fill" data-width="82"></div></div>
+        <div class="skill-level">82% — Strategic Architect</div>
+      </div>
+      <div class="skill-orb reveal">
+        <span class="skill-icon">🌐</span>
+        <div class="skill-name">GLOBAL VISION</div>
+        <p class="skill-desc">Macro thinking. Identifying cross-border opportunities before they become mainstream. Playing the long game.</p>
+        <div class="skill-bar-wrap"><div class="skill-bar-fill" data-width="90"></div></div>
+        <div class="skill-level">90% — Macro Visionary</div>
+      </div>
+      <div class="skill-orb reveal">
+        <span class="skill-icon">🧠</span>
+        <div class="skill-name">MINDSET MASTERY</div>
+        <p class="skill-desc">Emotional discipline. Psychological edge over the market and over competition. The hardest skill — fully owned.</p>
+        <div class="skill-bar-wrap"><div class="skill-bar-fill" data-width="95"></div></div>
+        <div class="skill-level">95% — Elite Psychology</div>
+      </div>
+      <div class="skill-orb reveal">
+        <span class="skill-icon">⚡</span>
+        <div class="skill-name">EXECUTION</div>
+        <p class="skill-desc">Ideas are worthless without action. The ability to move fast, adapt instantly, and build before the window closes.</p>
+        <div class="skill-bar-wrap"><div class="skill-bar-fill" data-width="85"></div></div>
+        <div class="skill-level">85% — High-Speed Builder</div>
+      </div>
+      <div class="skill-orb reveal">
+        <span class="skill-icon">🔮</span>
+        <div class="skill-name">PATTERN RECOGNITION</div>
+        <p class="skill-desc">Seeing signal in noise. Identifying market structures, business opportunities, and human behavior patterns others miss.</p>
+        <div class="skill-bar-wrap"><div class="skill-bar-fill" data-width="92"></div></div>
+        <div class="skill-level">92% — Pattern Master</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- PROJECTS -->
+<section id="projects">
+  <div class="section-label">Chapter III</div>
+  <h2 class="section-title reveal">VENTURES &<br>OPERATIONS</h2>
+  <div class="projects-grid">
+
+    <div class="project-card reveal">
+      <div class="project-num">// 001</div>
+      <span class="project-icon">💹</span>
+      <h3 class="project-title">TRADING DESK</h3>
+      <p class="project-desc">Proprietary Forex trading operation built on ICT & Smart Money Concepts. Institutional-grade analysis at individual scale.</p>
+      <div class="project-tags"><span class="tag">Forex</span><span class="tag">ICT/SMC</span><span class="tag">Risk Mgmt</span></div>
+      <div class="project-hover-detail">
+        <div class="detail-title">Deep Insights</div>
+        <ul class="detail-list">
+          <li>London & NY session specialist</li>
+          <li>Liquidity & order block confluence</li>
+          <li>1:3+ risk-reward discipline</li>
+          <li>Daily macro bias framework</li>
+          <li>Building towards prop firm funding</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="project-card reveal">
+      <div class="project-num">// 002</div>
+      <span class="project-icon">🏗</span>
+      <h3 class="project-title">BRAND LAB</h3>
+      <p class="project-desc">Premium personal brand and content operation. Building authority and influence across digital platforms.</p>
+      <div class="project-tags"><span class="tag">Branding</span><span class="tag">Content</span><span class="tag">Influence</span></div>
+      <div class="project-hover-detail">
+        <div class="detail-title">Deep Insights</div>
+        <ul class="detail-list">
+          <li>Multi-platform content strategy</li>
+          <li>Premium positioning architecture</li>
+          <li>Audience monetization pipeline</li>
+          <li>Educational content empire building</li>
+          <li>Long-form thought leadership</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="project-card reveal">
+      <div class="project-num">// 003</div>
+      <span class="project-icon">🌍</span>
+      <h3 class="project-title">E-COMMERCE OPS</h3>
+      <p class="project-desc">Cross-border commerce operation. Identifying arbitrage in global product markets and building scalable supply chains.</p>
+      <div class="project-tags"><span class="tag">E-commerce</span><span class="tag">Global</span><span class="tag">Scale</span></div>
+      <div class="project-hover-detail">
+        <div class="detail-title">Deep Insights</div>
+        <ul class="detail-list">
+          <li>Product research & validation system</li>
+          <li>Supplier relationship architecture</li>
+          <li>Paid traffic optimization</li>
+          <li>Automated fulfillment pipeline</li>
+          <li>Multi-market expansion roadmap</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- BILLION DOLLAR IDEAS -->
+<section id="billion">
+  <div class="section-label">Chapter IV</div>
+  <h2 class="section-title reveal">FUTURE BILLION<br>DOLLAR IDEAS</h2>
+  <div class="billion-grid">
+    <div class="billion-card reveal">
+      <div class="billion-marker">Concept 01</div>
+      <h3 class="billion-title">FINTECH FOR THE NEXT BILLION</h3>
+      <p class="billion-desc">Building financial infrastructure for the unbanked world. Mobile-first, AI-driven wealth tools that give emerging markets access to institutional-grade finance.</p>
+      <div class="billion-val">Est. Market: $1.4T → Financial Inclusion</div>
+    </div>
+    <div class="billion-card reveal">
+      <div class="billion-marker">Concept 02</div>
+      <h3 class="billion-title">EDUCATION EMPIRE 3.0</h3>
+      <p class="billion-desc">Disrupting traditional education with AI-personalized curricula, real-world skill stacking, and outcome-based learning models for the next generation of builders.</p>
+      <div class="billion-val">Est. Market: $7.3T → Global EdTech</div>
+    </div>
+    <div class="billion-card reveal">
+      <div class="billion-marker">Concept 03</div>
+      <h3 class="billion-title">TRADING INTELLIGENCE PLATFORM</h3>
+      <p class="billion-desc">Institutional-grade market intelligence tools democratized for retail traders. AI-powered SMC confluence scanner with real-time institutional order flow analytics.</p>
+      <div class="billion-val">Est. Market: $12B → Retail Trading Tools</div>
+    </div>
+    <div class="billion-card reveal">
+      <div class="billion-marker">Concept 04</div>
+      <h3 class="billion-title">GLOBAL COMMERCE NETWORK</h3>
+      <p class="billion-desc">A supply chain and commerce network connecting manufacturers directly to consumers across borders — removing 40+ layers of middlemen through transparent technology.</p>
+      <div class="billion-val">Est. Market: $30T → Global Commerce</div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- MINDSET -->
+<section id="mindset">
+  <div class="section-label" style="justify-content:center">Chapter V</div>
+  <h2 class="section-title reveal" style="text-align:center">THE WEALTH<br>PHILOSOPHY</h2>
+
+  <div class="mindset-quote reveal" id="rotating-quote">
+    "The empire you build is only as strong as the mind that governs it. Master yourself before you seek to master the market."
+  </div>
+  <div class="quote-author">— The Empire Code</div>
+
+  <div class="mindset-pillars">
+    <div class="pillar reveal">
+      <div class="pillar-num">01</div>
+      <div class="pillar-word">PATIENCE</div>
+      <p class="pillar-text">Wealth is not seized — it is cultivated. The best setups, the best deals, the best opportunities come to those who wait without wavering.</p>
+    </div>
+    <div class="pillar reveal">
+      <div class="pillar-num">02</div>
+      <div class="pillar-word">PRECISION</div>
+      <p class="pillar-text">Never spray and pray. Every trade, every decision, every resource allocation is surgical. The sniper mentality over the machine gun approach.</p>
+    </div>
+    <div class="pillar reveal">
+      <div class="pillar-num">03</div>
+      <div class="pillar-word">PERSISTENCE</div>
+      <p class="pillar-text">Failure is not the opposite of success. It is the raw material. Every setback compounds into future strength if you refuse to stop.</p>
+    </div>
+    <div class="pillar reveal">
+      <div class="pillar-num">04</div>
+      <div class="pillar-word">PURPOSE</div>
+      <p class="pillar-text">Empire building is not about accumulation. It is about impact — building systems that outlast you and create opportunity for thousands.</p>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="section-label" style="justify-content:center">Chapter VI</div>
+  <h2 class="section-title reveal" style="text-align:center">NETWORK &<br>CONNECT</h2>
+  <p style="text-align:center;color:var(--text-muted);font-style:italic;font-size:18px;margin-bottom:20px" class="reveal">The right connection changes everything.<br>If you're building something extraordinary — let's talk.</p>
+
+  <form class="contact-form reveal" onsubmit="handleContact(event)">
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Your Name</label>
+        <input type="text" class="form-input" placeholder="How shall I address you?" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Your Email</label>
+        <input type="email" class="form-input" placeholder="For correspondence" required>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Subject</label>
+      <input type="text" class="form-input" placeholder="Business, collaboration, trading...">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Message</label>
+      <textarea class="form-textarea" placeholder="Tell me about your vision, your opportunity, or what you're building..." required></textarea>
+    </div>
+    <button type="submit" class="btn-submit">Transmit Message →</button>
+  </form>
+
+  <div class="social-links reveal">
+    <a href="#" class="social-link"><span class="social-icon">𝕏</span>Twitter/X</a>
+    <a href="#" class="social-link"><span class="social-icon">in</span>LinkedIn</a>
+    <a href="#" class="social-link"><span class="social-icon">▶</span>YouTube</a>
+    <a href="#" class="social-link"><span class="social-icon">📷</span>Instagram</a>
+    <a href="#" class="social-link"><span class="social-icon">✉</span>Email</a>
+  </div>
+</section>
+
+<!-- AI ASSISTANT -->
+<div id="ai-assistant">
+  <div class="ai-panel" id="ai-panel">
+    <div class="ai-header">
+      <span class="ai-title">Empire AI — Ask Me Anything</span>
+      <button class="ai-close" onclick="toggleAI()">✕</button>
+    </div>
+    <div class="ai-messages" id="ai-messages">
+      <div class="ai-msg bot">Welcome to the Empire. I can tell you about trading strategies, business ventures, mindset philosophy, or how to connect. What would you like to know?</div>
+    </div>
+    <div class="ai-input-row">
+      <input type="text" class="ai-input" id="ai-input" placeholder="Ask anything..." onkeydown="if(event.key==='Enter')sendAI()">
+      <button class="ai-send" onclick="sendAI()">→</button>
+    </div>
+  </div>
+  <button class="ai-btn" onclick="toggleAI()">⚡</button>
+</div>
+
+<!-- EASTER EGG -->
+<div id="easter-egg">
+  <div class="easter-msg">YOU FOUND IT</div>
+  <p class="easter-sub">The Konami Code unlocked a secret most will never see.<br>That's the difference between the curious and the ordinary.<br>The empire is built by those who look deeper.</p>
+  <button class="easter-close" onclick="closeEaster()">Return to Empire</button>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <span class="footer-copy">© 2024 Empire. Built for those who dare to build differently.</span>
+  <span class="footer-logo">EMPIRE</span>
+  <span class="footer-copy" style="font-family:'Space Mono',monospace;font-size:9px;letter-spacing:3px">v1.0 — LAUNCH SEQUENCE</span>
+</footer>
+
+<script>
+// CURSOR
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursor-ring');
+let mouseX = 0, mouseY = 0, ringX = 0, ringY = 0;
+document.addEventListener('mousemove', e => {
+  mouseX = e.clientX; mouseY = e.clientY;
+  cursor.style.left = mouseX + 'px';
+  cursor.style.top = mouseY + 'px';
+});
+function animateRing() {
+  ringX += (mouseX - ringX) * 0.12;
+  ringY += (mouseY - ringY) * 0.12;
+  ring.style.left = ringX + 'px';
+  ring.style.top = ringY + 'px';
+  requestAnimationFrame(animateRing);
+}
+animateRing();
+
+// PROGRESS BAR
+window.addEventListener('scroll', () => {
+  const pct = (window.scrollY / (document.body.scrollHeight - window.innerHeight)) * 100;
+  document.getElementById('progress-bar').style.width = pct + '%';
+  document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 80);
+});
+
+// SCROLL REVEAL
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.classList.add('visible');
+      // Skill bars
+      const bar = e.target.querySelector?.('.skill-bar-fill');
+      if (bar) bar.style.width = bar.dataset.width + '%';
+      // Timeline items
+      e.target.querySelectorAll?.('.timeline-item').forEach((item, i) => {
+        setTimeout(() => item.classList.add('visible'), i * 150);
+      });
+      // Count up stats
+      e.target.querySelectorAll?.('[data-count]').forEach(el => countUp(el));
+    }
+  });
+}, { threshold: 0.15 });
+
+document.querySelectorAll('.reveal, .stats-row').forEach(el => observer.observe(el));
+
+function countUp(el) {
+  const target = parseInt(el.dataset.count);
+  const suffix = target > 100 ? '+' : '';
+  let current = 0;
+  const step = target / 60;
+  const timer = setInterval(() => {
+    current = Math.min(current + step, target);
+    el.textContent = Math.floor(current) + suffix;
+    if (current >= target) clearInterval(timer);
+  }, 25);
+}
+
+// SKILL BARS ON SCROLL
+const skillObserver = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.querySelector('.skill-bar-fill').style.width =
+        e.target.querySelector('.skill-bar-fill').dataset.width + '%';
+    }
+  });
+}, { threshold: 0.4 });
+document.querySelectorAll('.skill-orb').forEach(el => skillObserver.observe(el));
+
+// ROTATING QUOTES
+const quotes = [
+  '"The empire you build is only as strong as the mind that governs it."',
+  '"Wealth is not luck — it is the compounding result of correct decisions made consistently."',
+  '"While others sleep, we study. While they celebrate, we execute."',
+  '"The market rewards only two things: patience and preparation. Master both."',
+  '"Every billionaire once stood exactly where you stand. The only difference — they refused to stay there."'
+];
+let qi = 0;
+setInterval(() => {
+  const el = document.getElementById('rotating-quote');
+  el.style.opacity = '0';
+  el.style.transform = 'translateY(20px)';
+  setTimeout(() => {
+    qi = (qi + 1) % quotes.length;
+    el.textContent = quotes[qi];
+    el.style.opacity = '1';
+    el.style.transform = 'translateY(0)';
+  }, 600);
+}, 5000);
+
+// GLOBE 3D (canvas-based dot sphere)
+const gc = document.getElementById('globe-canvas');
+const gctx = gc.getContext('2d');
+const SIZE = 600;
+gc.width = SIZE; gc.height = SIZE;
+const R = SIZE * 0.38;
+const cx = SIZE / 2, cy = SIZE / 2;
+const dots = [];
+const N = 800;
+for (let i = 0; i < N; i++) {
+  const phi = Math.acos(1 - 2 * (i + 0.5) / N);
+  const theta = Math.PI * (1 + Math.sqrt(5)) * i;
+  dots.push({ phi, theta });
+}
+let globeAngle = 0;
+function drawGlobe() {
+  gctx.clearRect(0, 0, SIZE, SIZE);
+  const sorted = dots.map(d => {
+    const x = Math.sin(d.phi) * Math.cos(d.theta + globeAngle);
+    const y = Math.cos(d.phi);
+    const z = Math.sin(d.phi) * Math.sin(d.theta + globeAngle);
+    return { x, y, z, px: cx + x * R, py: cy - y * R };
+  }).sort((a, b) => a.z - b.z);
+  sorted.forEach(d => {
+    const alpha = (d.z + 1) / 2;
+    const sz = alpha * 2.2;
+    gctx.beginPath();
+    gctx.arc(d.px, d.py, sz, 0, Math.PI * 2);
+    gctx.fillStyle = `rgba(201,168,76,${alpha * 0.7})`;
+    gctx.fill();
+  });
+  // Draw some "connection lines"
+  for (let i = 0; i < 12; i++) {
+    const a = sorted[Math.floor(i * N / 12)];
+    const b = sorted[Math.floor((i * N / 12 + N / 24) % N)];
+    if (a.z > 0.3 && b.z > 0.3) {
+      gctx.beginPath();
+      gctx.moveTo(a.px, a.py);
+      gctx.lineTo(b.px, b.py);
+      gctx.strokeStyle = `rgba(201,168,76,${Math.min(a.z, b.z) * 0.3})`;
+      gctx.lineWidth = 0.5;
+      gctx.stroke();
+    }
+  }
+  globeAngle += 0.002;
+  requestAnimationFrame(drawGlobe);
+}
+drawGlobe();
+
+// PARTICLE BACKGROUND
+const canvas = document.getElementById('bg-canvas');
+const ctx = canvas.getContext('2d');
+let W, H;
+function resize() { W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; }
+resize();
+window.addEventListener('resize', resize);
+
+const particles = Array.from({length: 120}, () => ({
+  x: Math.random() * 1920, y: Math.random() * 1080,
+  vx: (Math.random() - 0.5) * 0.3, vy: (Math.random() - 0.5) * 0.3,
+  r: Math.random() * 1.5 + 0.3,
+  alpha: Math.random() * 0.6 + 0.1,
+  gold: Math.random() > 0.7
+}));
+
+// Light streaks
+const streaks = Array.from({length: 6}, () => ({
+  x: Math.random() * 1920, y: Math.random() * -200,
+  speed: Math.random() * 3 + 2, len: Math.random() * 80 + 40,
+  alpha: Math.random() * 0.3 + 0.1
+}));
+
+function drawBG() {
+  ctx.clearRect(0, 0, W, H);
+  // Draw particles
+  particles.forEach(p => {
+    p.x = (p.x + p.vx + W) % W;
+    p.y = (p.y + p.vy + H) % H;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+    ctx.fillStyle = p.gold ? `rgba(201,168,76,${p.alpha})` : `rgba(100,140,200,${p.alpha * 0.6})`;
+    ctx.fill();
+  });
+  // Draw connections
+  for (let i = 0; i < particles.length; i++) {
+    for (let j = i + 1; j < particles.length; j++) {
+      const dx = particles[i].x - particles[j].x;
+      const dy = particles[i].y - particles[j].y;
+      const dist = Math.sqrt(dx * dx + dy * dy);
+      if (dist < 100) {
+        ctx.beginPath();
+        ctx.moveTo(particles[i].x, particles[i].y);
+        ctx.lineTo(particles[j].x, particles[j].y);
+        ctx.strokeStyle = `rgba(201,168,76,${0.06 * (1 - dist / 100)})`;
+        ctx.lineWidth = 0.5;
+        ctx.stroke();
+      }
+    }
+  }
+  // Draw streaks
+  streaks.forEach(s => {
+    s.y += s.speed;
+    if (s.y > H + 200) {
+      s.x = Math.random() * W;
+      s.y = -200;
+      s.alpha = Math.random() * 0.3 + 0.05;
+    }
+    const grad = ctx.createLinearGradient(s.x, s.y - s.len, s.x + 20, s.y);
+    grad.addColorStop(0, `rgba(201,168,76,0)`);
+    grad.addColorStop(1, `rgba(201,168,76,${s.alpha})`);
+    ctx.beginPath();
+    ctx.moveTo(s.x, s.y - s.len);
+    ctx.lineTo(s.x + 20, s.y);
+    ctx.strokeStyle = grad;
+    ctx.lineWidth = 1;
+    ctx.stroke();
+  });
+  requestAnimationFrame(drawBG);
+}
+drawBG();
+
+// PARALLAX ON MOUSE MOVE
+document.addEventListener('mousemove', e => {
+  const nx = (e.clientX / window.innerWidth - 0.5);
+  const ny = (e.clientY / window.innerHeight - 0.5);
+  document.getElementById('globe-wrap').style.transform =
+    `translate(calc(-50% + ${nx * 30}px), calc(-50% + ${ny * 20}px))`;
+});
+
+// AI CHATBOT
+function toggleAI() {
+  document.getElementById('ai-panel').classList.toggle('open');
+}
+
+const botResponses = {
+  trade: "My trading approach is built on ICT/SMC concepts — I focus on liquidity sweeps, order blocks, and fair value gaps. I trade the London and NY sessions exclusively, looking for high-probability confluences. Patience is the edge.",
+  forex: "Forex is the largest market in the world — $7.5T+ daily volume. The key is understanding who the major players are (banks, institutions) and tracking their order flow. That's what ICT teaches — reading the footprints of smart money.",
+  business: "Every venture I build follows one principle: solve a real problem at scale. Start lean, validate fast, then systematize everything. The goal is always cashflow-positive operations that compound over time.",
+  mindset: "The greatest investment is always in yourself first. I spend 2+ hours daily on learning — trading journals, business books, market analysis. The compound effect on knowledge is the same as on capital.",
+  contact: "The best way to reach me is through the contact form below, or via Twitter/X for quick conversations. I'm open to serious collaboration, mentorship, and business partnerships.",
+  default: "The empire is built one correct decision at a time. Whether it's a trade setup or a business move — I operate with the same precision. What specific area would you like to explore? Trading, business, mindset, or connections?"
+};
+
+function sendAI() {
+  const input = document.getElementById('ai-input');
+  const msgs = document.getElementById('ai-messages');
+  const text = input.value.trim();
+  if (!text) return;
+
+  msgs.innerHTML += `<div class="ai-msg user">${text}</div>`;
+  input.value = '';
+
+  setTimeout(() => {
+    const lower = text.toLowerCase();
+    let response = botResponses.default;
+    if (lower.includes('trade') || lower.includes('trading')) response = botResponses.trade;
+    else if (lower.includes('forex') || lower.includes('market')) response = botResponses.forex;
+    else if (lower.includes('business') || lower.includes('venture')) response = botResponses.business;
+    else if (lower.includes('mindset') || lower.includes('psychology')) response = botResponses.mindset;
+    else if (lower.includes('contact') || lower.includes('reach') || lower.includes('connect')) response = botResponses.contact;
+
+    msgs.innerHTML += `<div class="ai-msg bot">${response}</div>`;
+    msgs.scrollTop = msgs.scrollHeight;
+  }, 600);
+
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+// CONTACT FORM
+function handleContact(e) {
+  e.preventDefault();
+  const btn = e.target.querySelector('.btn-submit');
+  btn.textContent = 'Message Transmitted ✓';
+  btn.style.background = 'linear-gradient(135deg,#4CAF50,#2e7d32)';
+  setTimeout(() => {
+    btn.textContent = 'Transmit Message →';
+    btn.style.background = '';
+    e.target.reset();
+  }, 3000);
+}
+
+// EASTER EGG — Konami Code
+let konamiSeq = [];
+const konami = [38,38,40,40,37,39,37,39,66,65];
+document.addEventListener('keydown', e => {
+  konamiSeq.push(e.keyCode);
+  konamiSeq = konamiSeq.slice(-10);
+  if (konamiSeq.join(',') === konami.join(',')) {
+    document.getElementById('easter-egg').classList.add('active');
+    launchConfetti();
+  }
+});
+function closeEaster() {
+  document.getElementById('easter-egg').classList.remove('active');
+}
+
+// CONFETTI
+function launchConfetti() {
+  const ee = document.getElementById('easter-egg');
+  for (let i = 0; i < 80; i++) {
+    const c = document.createElement('div');
+    c.style.cssText = `
+      position:absolute; width:8px; height:8px;
+      background:${Math.random()>0.5?'#C9A84C':'#F0D080'};
+      left:${Math.random()*100}%; top:-20px;
+      animation: fall ${Math.random()*3+2}s linear ${Math.random()}s forwards;
+      border-radius:${Math.random()>0.5?'50%':'0'};
+      transform: rotate(${Math.random()*360}deg);
+    `;
+    ee.appendChild(c);
+    setTimeout(() => c.remove(), 5000);
+  }
+}
+const style = document.createElement('style');
+style.textContent = `@keyframes fall { to { top: 110%; transform: rotate(720deg) translateX(${Math.random()*100-50}px); opacity:0; } }`;
+document.head.appendChild(style);
+
+// 3D CARD TILT EFFECT
+document.querySelectorAll('.project-card, .skill-orb, .billion-card').forEach(card => {
+  card.addEventListener('mousemove', e => {
+    const rect = card.getBoundingClientRect();
+    const x = (e.clientX - rect.left) / rect.width - 0.5;
+    const y = (e.clientY - rect.top) / rect.height - 0.5;
+    card.style.transform = `perspective(1000px) rotateY(${x * 10}deg) rotateX(${-y * 10}deg) translateZ(4px)`;
+  });
+  card.addEventListener('mouseleave', () => {
+    card.style.transform = '';
+  });
+});
+
+// SOUND EFFECTS (Web Audio API)
+const AudioCtx = window.AudioContext || window.webkitAudioContext;
+let audioCtx;
+function initAudio() { if (!audioCtx) audioCtx = new AudioCtx(); }
+function playHoverSound() {
+  try {
+    initAudio();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(800, audioCtx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(1200, audioCtx.currentTime + 0.08);
+    gain.gain.setValueAtTime(0.03, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.12);
+    osc.start(); osc.stop(audioCtx.currentTime + 0.12);
+  } catch(e) {}
+}
+function playClickSound() {
+  try {
+    initAudio();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.type = 'square';
+    osc.frequency.setValueAtTime(440, audioCtx.currentTime);
+    gain.gain.setValueAtTime(0.02, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.06);
+    osc.start(); osc.stop(audioCtx.currentTime + 0.06);
+  } catch(e) {}
+}
+
+document.querySelectorAll('a, button, .skill-orb, .project-card, .social-link').forEach(el => {
+  el.addEventListener('mouseenter', playHoverSound);
+  el.addEventListener('click', playClickSound);
+});
+</script>
+</body>
+</html>
